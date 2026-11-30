@@ -10,6 +10,7 @@ This single repository is your **Data Science Portfolio** for the entire semeste
 ```
 dsc-challenges-2026/
 ├── week-01-git-engineering/        ← Sprint 1: Git/GitHub Engineering & Core Python Fundamentals
+├── week-02-numpy-vectorization/    ← Sprint 2: High-Performance Vectorized Computing with NumPy
 └── (Upcoming weekly sprints are unlocked every Monday at 5:00 PM during lab sync)
 ```
 
