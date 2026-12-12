@@ -21,7 +21,7 @@ import numpy as np
 # ==============================================================================
 # RECRUIT IDENTIFIER
 # ==============================================================================
-STUDENT_USN = "01FEXXXXXXXX"  # e.g., "01FE25BCS122"
+STUDENT_USN = "01FE26BCS149"  # e.g., "01FE25BCS122"
 
 
 def optimize_memory(df: pd.DataFrame) -> Tuple[pd.DataFrame, float]:
@@ -40,9 +40,19 @@ def optimize_memory(df: pd.DataFrame) -> Tuple[pd.DataFrame, float]:
     Returns:
         Tuple[pd.DataFrame, float]: (optimized_dataframe, percentage_memory_reduction)
     """
-    # TODO: Calculate initial memory, apply astype downcasting, calculate reduction percentage
-    raise NotImplementedError("Task 1: Implement optimize_memory")
+    # TODO: 
+def optimize_memory(df: pd.DataFrame) -> Tuple[pd.DataFrame, float]:
+    before = df.memory_usage(deep=True).sum()
 
+    df = df.copy()
+    df[["temperature", "voltage"]] = df[["temperature", "voltage"]].astype("float32")
+    df["error_code"] = df["error_code"].astype("int16")
+    df[["status", "operating_mode"]] = df[["status", "operating_mode"]].astype("category")
+
+    after = df.memory_usage(deep=True).sum()
+    reduction = (before - after) / before * 100
+
+    return df, float(reduction)
 
 def clean_and_impute(df: pd.DataFrame) -> pd.DataFrame:
     """
