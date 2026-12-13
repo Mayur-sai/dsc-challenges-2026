@@ -54,6 +54,8 @@ def optimize_memory(df: pd.DataFrame) -> Tuple[pd.DataFrame, float]:
 
     return df, float(reduction)
 
+import pandas as pd
+
 def clean_and_impute(df: pd.DataFrame) -> pd.DataFrame:
     """
     Clean and impute dirty telemetry records without data leakage:
@@ -63,15 +65,28 @@ def clean_and_impute(df: pd.DataFrame) -> pd.DataFrame:
     4. Impute missing 'temperature' by forward-filling (ffill) within each device_id group.
        Any remaining leading NaNs should be filled with the overall temperature median.
     5. Impute missing 'voltage' using the median voltage per device_id.
-    
+
     Args:
         df (pd.DataFrame): Input DataFrame
-        
+
     Returns:
         pd.DataFrame: Cleaned DataFrame with 0 missing values and no duplicates.
     """
-    # TODO: Implement cleaning and groupby imputation
-    raise NotImplementedError("Task 2: Implement clean_and_impute")
+    df = df.copy()
+
+    df["timestamp"] = pd.to_datetime(df["timestamp"], format="mixed")
+    df["status"] = df["status"].str.strip().str.upper()
+    df = df.drop_duplicates()
+
+    df["temperature"] = df.groupby("device_id")["temperature"].ffill()
+    df["temperature"] = df["temperature"].fillna(df["temperature"].median())
+
+    df["voltage"] = df["voltage"].fillna(
+        df.groupby("device_id")["voltage"].transform("median")
+    )
+    df["voltage"] = df["voltage"].fillna(df["voltage"].median())
+
+    return df.reset_index(drop=True)
 
 
 def build_device_pivot(df: pd.DataFrame) -> pd.DataFrame:
@@ -89,5 +104,17 @@ def build_device_pivot(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         pd.DataFrame: Pivot table DataFrame
     """
-    # TODO: Implement pd.pivot_table with mean aggregation
-    raise NotImplementedError("Task 3: Implement build_device_pivot")
+    # TODO: 
+
+    pivot_table = pd.pivot_table(
+
+        df,
+        values="temperature",
+        index="operating_mode",
+        columns="status",
+        aggfunc="mean",
+        fill_value=0
+
+    )
+
+    return pivot_table.round(2)
